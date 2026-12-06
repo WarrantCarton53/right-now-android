@@ -25,7 +25,7 @@ ribX = 10;              // ribs sit this far in from each side (clear of the rou
 plugW = 22;  plugH = 15; // cable opening at the back: big enough to push the USB-C plug through
 
 // ---- mufflers + pipes ----
-mW = 30;  mTop = 46;  mR = 9;   // muffler width, height, corner rounding
+mW = 46;  mTop = 56;  mR = 12;  // muffler width, height, corner rounding
 boreR = 5.5;  stubR = 8;  pipeL = 42;
 
 $fn = 64;
@@ -37,7 +37,8 @@ yF = W([0, -clr - lipT, -clr - chH - floorT])[1] - 14;      // muffler front
 yB = W([0, PT + clr + backT, 40])[1];                       // muffler back
 xL0 = -clr - wall - mW + 2;  xL1 = -clr - wall + 2;         // left muffler
 xR0 = PW + clr + wall - 2;   xR1 = PW + clr + wall + mW - 2; // right muffler
-pipeZ = [C[2] - 9, C[2] + 9];                               // two pipes per side, stacked
+pipeZ = baseH + 17;                                         // exhaust height
+pipeDX = 12.5;                                              // two pipes per side, side by side
 
 module box(x0, x1, y0, y1, z0, z1) { translate([x0, y0, z0]) cube([x1 - x0, y1 - y0, z1 - z0]); }
 module placed() { translate([0, 0, zoff]) rotate([-lean, 0, 0]) children(); }
@@ -82,21 +83,18 @@ module muffler(x0, x1) {
   }
 }
 module muffler_cavity(x0, x1) {
-  w = x1 - x0 - 2 * wall;
-  hull() {   // peaked roof so it prints without supports
-    box(x0 + wall, x1 - wall, yF + wall, yB - wall, baseH + 1.5, mTop - wall - w / 2);
-    box((x0 + x1) / 2 - 0.5, (x0 + x1) / 2 + 0.5, yF + wall, yB - wall, baseH + 1.5, mTop - wall);
+  ch = 12;   // 45-degree shoulders and a short flat ceiling, so it prints without supports
+  hull() {
+    box(x0 + wall, x1 - wall, yF + wall, yB - wall, baseH + 1.5, mTop - wall - ch);
+    box(x0 + wall + ch, x1 - wall - ch, yF + wall, yB - wall, baseH + 1.5, mTop - wall);
   }
 }
 // hot-rod flames on the outside of each muffler
 module flame2d() {
   polygon([[0,4],[9,1],[20,5],[28,0],[38,7],[52,5],[43,11],[50,17],[36,14],[30,23],[24,13],[13,16],[17,9],[5,10]]);
 }
-module flames(x, side) {
-  translate([x, yF + 10, baseH + 6]) rotate([90, 0, side > 0 ? 90 : -90])
-    translate(side > 0 ? [0, 0, 0] : [-(yB - yF - 20), 0, 0])
-    resize([yB - yF - 20, 0], auto = true) linear_extrude(1.2) mirror(side > 0 ? [0, 0] : [1, 0]) flame2d();
-}
+fl = min((yB - yF - 18) / 52, (mTop - mR - baseH - 8) / 23);
+module flameR(x) translate([x, yF + 9, baseH + 4]) rotate([90, 0, 90]) linear_extrude(1.2) scale(fl) flame2d();
 
 module dock() {
   difference() {
@@ -106,8 +104,8 @@ module dock() {
       for (x0 = [-clr - wall, PW + clr]) filled() placed() gusset(x0);
       muffler(xL0, xL1);
       muffler(xR0, xR1);
-      flames(xR1 - 0.01, 1);
-      flames(xL0 + 0.01, -1);
+      flameR(xR1 - 0.01);
+      mirror([1, 0, 0]) flameR(-xL0 - 0.01);
       linear_extrude(baseH) offset(r = 6) offset(delta = -3) projection() union() {
         placed() { backrest(); pedestal(); }
         muffler(xL0, xL1); muffler(xR0, xR1);
@@ -119,8 +117,8 @@ module dock() {
     // sound: chamber -> both mufflers
     translate([xL0 + wall, C[1], C[2]]) tdrop(boreR, xR1 - xL0 - 2 * wall);
     // exhaust sockets on the front of each muffler
-    for (xc = [(xL0 + xL1) / 2, (xR0 + xR1) / 2], z = pipeZ)
-      translate([xc, yF + wall + 1, z]) rotate([0, 0, -90]) tdrop(stubR + 0.25, wall + 2);
+    for (xc = [(xL0 + xL1) / 2, (xR0 + xR1) / 2], d = [-pipeDX, pipeDX])
+      translate([xc + d, yF + wall + 1, pipeZ]) rotate([0, 0, -90]) tdrop(stubR + 0.25, wall + 2);
     // pockets under the base for coins or washers
     for (x = [6, 44]) translate([x, C[1] - 8, -1]) cube([30, 22, baseH - 3]);
   }
@@ -153,8 +151,8 @@ if (part == "pipe") pipe();
 else if (part == "fit_test") fit_test();
 else if (part == "assembly") {
   color("teal") dock();
-  for (xc = [(xL0 + xL1) / 2, (xR0 + xR1) / 2], z = pipeZ)
-    color("silver") translate([xc, yF + wall + 1 - 12, z]) rotate([90, 0, 0]) translate([0, 0, -12]) pipe();
+  for (xc = [(xL0 + xL1) / 2, (xR0 + xR1) / 2], d = [-pipeDX, pipeDX])
+    color("silver") translate([xc + d, yF + wall + 1 - 12, pipeZ]) rotate([90, 0, 0]) translate([0, 0, -12]) pipe();
   color([0.1, 0.1, 0.12]) placed() cube([PW, PT, PH]);
 }
 else dock();
