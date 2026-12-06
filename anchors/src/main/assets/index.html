@@ -124,7 +124,41 @@ input[type=text],input[type=time],select{background:var(--bg);border:1.5px solid
 .scrim{position:fixed;inset:0;background:rgba(5,10,16,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--surface);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
 .sheet h3{margin:0;font-family:var(--f-display);font-size:1.4rem}
+.deskbtn{appearance:none;border:0;border-radius:99px;padding:8px 14px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;font-size:.85rem;cursor:pointer}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:40;font-size:.9rem}
+/* desk mode: a dark, quiet board readable from across the room */
+body.desk{background:#0b1015;color:#e8edf2}
+body.desk .tabs,body.desk .wrap{display:none!important}
+#desk{position:fixed;inset:0;padding:clamp(16px,4vmin,40px);display:flex;flex-direction:column;gap:clamp(12px,3vmin,28px);transition:transform 2s ease}
+#desk .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+#desk .clk{font-family:var(--f-display);font-weight:800;font-size:clamp(2.6rem,11vmin,6rem);line-height:1;font-variant-numeric:tabular-nums}
+#desk .dt{color:#9aa6b4;font-size:clamp(1rem,3vmin,1.4rem)}
+#desk .cnt{text-align:right;color:#9aa6b4;font-size:clamp(1rem,3vmin,1.4rem)}
+#desk .cnt b{display:block;color:#e8edf2;font-family:var(--f-display);font-size:clamp(1.6rem,6vmin,3rem);line-height:1.05}
+#desk .bar{height:10px;border-radius:10px;background:#27323e;overflow:hidden}
+#desk .bar i{display:block;height:100%;background:#f08a5d;border-radius:10px;transition:width .6s}
+#desk .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(12px,3vmin,28px)}
+@media (orientation:portrait){#desk .body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
+#desk .hero{--cat:var(--c-orange);background:#151d26;border-radius:28px;padding:clamp(18px,4vmin,36px);display:flex;flex-direction:column;justify-content:center;gap:10px;border:2px solid color-mix(in srgb,var(--cat) 60%,transparent)}
+#desk .hero .lbl{color:var(--cat);font-weight:700;font-size:clamp(.9rem,2.6vmin,1.2rem)}
+#desk .hero .nm{font-family:var(--f-display);font-weight:800;font-size:clamp(2.2rem,10vmin,5.5rem);line-height:1;overflow-wrap:anywhere}
+#desk .hero .sub{color:#b4bfcb;font-size:clamp(1.05rem,3.2vmin,1.6rem)}
+#desk .big{appearance:none;border:0;align-self:flex-start;margin-top:8px;border-radius:20px;padding:clamp(12px,2.6vmin,20px) clamp(20px,4vmin,34px);background:var(--cat);color:#0b1015;font-weight:800;font-size:clamp(1.05rem,3vmin,1.5rem);cursor:pointer}
+#desk .hero.calm{--cat:var(--c-green);border-color:#27323e}
+#desk .side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+#desk .side h4{margin:0;color:#9aa6b4;font-weight:700;font-size:clamp(.9rem,2.6vmin,1.15rem)}
+#desk .todo{--cat:var(--c-orange);display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;align-items:center;background:#151d26;border-radius:18px;padding:clamp(12px,2.4vmin,18px)}
+#desk .todo .dot{width:14px;height:14px;border-radius:50%;background:var(--cat)}
+#desk .todo b{display:block;font-size:clamp(1.1rem,3.4vmin,1.7rem);line-height:1.15;overflow-wrap:anywhere}
+#desk .todo span{color:#9aa6b4;font-size:clamp(.85rem,2.4vmin,1.1rem)}
+#desk .todo.missed b{color:#f2b49a}
+#desk .todo button{appearance:none;width:52px;height:52px;border-radius:50%;border:3px solid #3a4756;background:transparent;color:#e8edf2;font-weight:800;font-size:1.3rem;cursor:pointer}
+#desk .plug{background:#3a2a17;color:#f6c995;border-radius:14px;padding:10px 14px;font-size:clamp(.9rem,2.4vmin,1.1rem)}
+#desk .exit{appearance:none;border:0;background:transparent;color:#5b6876;font-weight:700;cursor:pointer;padding:6px 10px;font-size:.9rem}
+#desk.night{justify-content:center;align-items:center;text-align:center}
+#desk.night>*:not(.nightmsg){display:none!important}
+#desk .nightmsg{color:#3c4652;font-size:1.1rem;display:none}
+#desk.night .nightmsg{display:block}
 @media (prefers-reduced-motion: reduce){.walk .lA,.walk .lB,.cheer .bd{animation:none}.man,.line i{transition:none}}
 </style>
 </head>
@@ -132,9 +166,10 @@ input[type=text],input[type=time],select{background:var(--bg);border:1.5px solid
 <main class="wrap">
 
   <section class="screen" id="v-today">
-    <header>
-      <span class="kicker" id="dayLabel">Today</span>
-      <h1 id="greet">Your anchors</h1>
+    <header style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div><span class="kicker" id="dayLabel">Today</span>
+      <h1 id="greet">Your anchors</h1></div>
+      <button class="deskbtn" type="button" id="openDesk">Desk mode</button>
     </header>
     <div class="upd" id="updBanner" hidden><span id="updText">A new version of Anchors is ready.</span><button class="btn small" type="button" id="updBtn">Update</button></div>
     <section class="rope" id="rope" aria-label="Today's progress">
@@ -174,6 +209,17 @@ input[type=text],input[type=time],select{background:var(--bg);border:1.5px solid
         <button class="btn small ghost" type="button" id="ringtone">Change ringtone</button>
       </div>
       <p class="note">After tapping the test, lock your phone and wait.</p>
+    </div>
+
+    <h2>Desk mode</h2>
+    <div class="panel">
+      <p class="note">Leave the phone on its charger and Desk mode shows the anchors you still have left, full screen, during these hours. At night it goes dark and the phone sleeps. In the morning it turns back on by itself.</p>
+      <label class="toggle" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span><b>Turn on by itself each morning</b></span><input type="checkbox" id="dOn" style="width:22px;height:22px;accent-color:var(--accent)"></label>
+      <div class="two">
+        <label class="field"><span>Screen on at</span><input type="time" id="dFrom"></label>
+        <label class="field"><span>Screen off at</span><input type="time" id="dTo"></label>
+      </div>
+      <div class="actions"><button class="btn small" type="button" id="dOpen">Open Desk mode now</button></div>
     </div>
 
     <h2>You</h2>
@@ -241,6 +287,19 @@ input[type=text],input[type=time],select{background:var(--bg);border:1.5px solid
     </div>
   </div>
 </div>
+<div id="desk" hidden>
+  <div class="top">
+    <div><div class="clk" id="dkClock">--:--</div><div class="dt" id="dkDate"></div></div>
+    <div class="cnt"><b id="dkCount">0 of 0</b><span id="dkCountNote">anchors done</span><br><button class="exit" type="button" id="dkExit">Exit desk mode</button></div>
+  </div>
+  <div class="bar"><i id="dkBar" style="width:0%"></i></div>
+  <div class="plug" id="dkPlug" hidden>Plug in the charger to keep this screen on.</div>
+  <div class="body">
+    <section class="hero" id="dkHero"></section>
+    <section class="side" id="dkSide"></section>
+  </div>
+  <p class="nightmsg" id="dkNight">Desk mode is resting.</p>
+</div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -267,6 +326,7 @@ function starter(){
   ]};
 }
 const valid=x=>x&&Array.isArray(x.groups)&&x.settings;
+const deskCfg=()=>{if(!S.settings.desk)S.settings.desk={on:true,from:"10:00",to:"22:00"};return S.settings.desk};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function phoneState(){try{const p=JSON.parse(AND.getState()||"null");return valid(p)?p:null}catch(e){return null}}
@@ -291,7 +351,7 @@ function applyTheme(){const r=document.documentElement,t=S.settings.theme;if(t==
 const doneMem={};
 function getDone(dt){const k=dkey(dt);if(!doneMem[k]){try{doneMem[k]=JSON.parse((AND?AND.getDone(k):lsGet("anchors-done-"+k))||"[]")}catch(e){doneMem[k]=[]}}return doneMem[k]}
 function toggleDone(dt,id){const k=dkey(dt),d=getDone(dt),i=d.indexOf(id);i>=0?d.splice(i,1):d.push(id);
-  lsSet("anchors-done-"+k,JSON.stringify(d));if(AND){try{AND.setDone(k,JSON.stringify(d))}catch(e){}}renderToday();}
+  lsSet("anchors-done-"+k,JSON.stringify(d));if(AND){try{AND.setDone(k,JSON.stringify(d))}catch(e){}}renderToday();renderDesk();}
 
 // ---------- TODAY ----------
 function manSVG(mode){const ink="var(--fg)";
@@ -397,6 +457,7 @@ function renderPerms(){
     const b=r.querySelector("button");if(b)b.onclick=()=>AND.openSetting(k);box.appendChild(r)});
 }
 function renderSettings(){
+  const d=deskCfg();$("dOn").checked=!!d.on;if(document.activeElement!==$("dFrom"))$("dFrom").value=d.from;if(document.activeElement!==$("dTo"))$("dTo").value=d.to;
   if(document.activeElement!==$("sName"))$("sName").value=S.settings.name||"";
   $("sClock").value=S.settings.clock;$("sTheme").value=S.settings.theme;renderPerms();
   if(AND){try{$("ver").textContent="Build "+AND.appVersion()}catch(e){}}
@@ -404,6 +465,11 @@ function renderSettings(){
 $("sName").addEventListener("input",e=>{S.settings.name=e.target.value.trim();persist();renderToday()});
 $("sClock").onchange=e=>{S.settings.clock=e.target.value;persist();renderAll()};
 $("sTheme").onchange=e=>{S.settings.theme=e.target.value;applyTheme();persist()};
+$("dOn").onchange=e=>{deskCfg().on=e.target.checked;persist();toast(e.target.checked?"Desk mode will turn on each morning":"Desk mode won't turn on by itself")};
+$("dFrom").onchange=e=>{if(e.target.value){deskCfg().from=e.target.value;persist()}};
+$("dTo").onchange=e=>{if(e.target.value){deskCfg().to=e.target.value;persist()}};
+function openDesk(){if(AND&&AND.openDesk)AND.openDesk();else{location.hash="desk";enterDesk()}}
+$("dOpen").onclick=openDesk;$("openDesk").onclick=openDesk;
 $("testCall").onclick=()=>{if(AND){AND.testCall();toast("Calling in 10 seconds. Lock your phone.")}};
 $("ringtone").onclick=()=>AND&&AND.openSetting("sound");
 $("backup").onclick=()=>{const text=JSON.stringify(S,null,2),name=`anchors-backup-${dkey(new Date())}.json`;
@@ -421,16 +487,68 @@ $("updMenuBtn").onclick=()=>AND&&AND.installUpdate();
 window.anUpdate=(msg,ready)=>{$("updMenuText").textContent=msg;$("updText").textContent=msg;
   if(ready){$("updBanner").hidden=false;$("updMenuBtn").hidden=false}else if(/newest/.test(msg)){$("updBanner").hidden=true;$("updMenuBtn").hidden=true}};
 
+// ---------- DESK ----------
+let deskOn=false,deskNight=false,deskPlugged=true;
+function inDeskHours(){const d=deskCfg(),n=new Date(),m=n.getHours()*60+n.getMinutes(),f=toMin(d.from),t=toMin(d.to);return f<=t?(m>=f&&m<t):(m>=f||m<t)}
+function enterDesk(){deskOn=true;document.body.classList.add("desk");$("desk").hidden=false;renderDesk()}
+function leaveDesk(){deskOn=false;document.body.classList.remove("desk");$("desk").hidden=true;if(location.hash==="#desk")history.replaceState(null,"",location.pathname);renderAll()}
+$("dkExit").onclick=()=>{if(AND&&AND.exitDesk)AND.exitDesk();else leaveDesk()};
+window.anDesk=(hours,plugged)=>{deskPlugged=plugged;renderDesk()};
+function renderDesk(){
+  if(!deskOn)return;
+  const now=new Date(),mins=now.getHours()*60+now.getMinutes(),rows=anchorsFor(now),done=getDone(now);
+  const hours=inDeskHours();
+  if(AND&&AND.charging){try{deskPlugged=AND.charging()}catch(e){}}
+  $("desk").classList.toggle("night",!hours);
+  $("dkNight").textContent=`Desk mode is resting. Back on at ${fmt(deskCfg().from)}.`;
+  if(!hours)return;
+  $("dkPlug").hidden=deskPlugged;
+  $("dkClock").textContent=fmt(mins).replace(/ (AM|PM)/,"");
+  $("dkDate").textContent=`${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()} · ${fmt(mins).slice(-2)}`;
+  const nDone=rows.filter(r=>done.includes(r.id)).length;
+  $("dkCount").textContent=rows.length?`${nDone} of ${rows.length}`:"0";
+  $("dkCountNote").textContent=rows.length?"anchors done":"anchors today";
+  $("dkBar").style.width=rows.length?(nDone/rows.length*100)+"%":"0%";
+  const left=rows.filter(r=>!done.includes(r.id));
+  const open=left.filter(r=>mins>=toMin(r.from)&&mins<toMin(r.to));
+  const missed=left.filter(r=>mins>=toMin(r.to));
+  const later=left.filter(r=>mins<toMin(r.from));
+  const hero=$("dkHero"),side=$("dkSide");hero.innerHTML="";side.innerHTML="";hero.className="hero";
+  const heroAnchor=open[0]||missed[0]||null;
+  if(!rows.length){hero.classList.add("calm");hero.innerHTML=`<span class="lbl">Nothing planned</span><div class="nm">No anchors today</div><div class="sub">Enjoy it.</div>`}
+  else if(!left.length){hero.classList.add("calm");hero.innerHTML=`<span class="lbl">Done for today</span><div class="nm">All anchors done</div><div class="sub">Nice work. The rest of the day is yours.</div>`}
+  else if(heroAnchor){
+    const r=heroAnchor,isOpen=open.includes(r);setCat(hero,r.color);
+    hero.innerHTML=`<span class="lbl">${isOpen?"Open now":"Missed, but still doable"}</span><div class="nm"></div>
+      <div class="sub">${isOpen?`${left_(toMin(r.to)-mins)} left · until ${fmt(r.to)}`:`Window was ${fmt(r.from)} – ${fmt(r.to)}`}</div>
+      <button class="big" type="button">✓ Mark done</button>`;
+    hero.querySelector(".nm").textContent=r.name;hero.querySelector(".big").onclick=()=>{toggleDone(now,r.id);renderDesk()};
+  } else {
+    const r=later[0];setCat(hero,r.color);hero.classList.add("calm");
+    hero.innerHTML=`<span class="lbl">Up next</span><div class="nm"></div><div class="sub">Opens at ${fmt(r.from)} · in ${left_(toMin(r.from)-mins)}</div>`;
+    hero.querySelector(".nm").textContent=r.name;
+  }
+  const rest=left.filter(r=>r!==heroAnchor&&!(r===later[0]&&!heroAnchor));
+  if(rest.length){const h=document.createElement("h4");h.textContent="Still to do";side.appendChild(h)}
+  rest.forEach(r=>{const isMissed=missed.includes(r),isOpen=open.includes(r);
+    const el=document.createElement("div");el.className="todo"+(isMissed?" missed":"");setCat(el,r.color);
+    el.innerHTML=`<span class="dot"></span><div><b></b><span>${isOpen?`Open until ${fmt(r.to)}`:isMissed?"Missed · still doable":`Opens at ${fmt(r.from)}`}</span></div><button type="button" aria-label="Mark done">✓</button>`;
+    el.querySelector("b").textContent=r.name;el.querySelector("button").onclick=()=>{toggleDone(now,r.id);renderDesk()};side.appendChild(el)});
+}
+const left_=m=>m>=60?`${Math.floor(m/60)} hr ${m%60} min`:`${m} min`;
+setInterval(()=>{if(!deskOn)return;const x=Math.round(Math.random()*12-6),y=Math.round(Math.random()*12-6);$("desk").style.transform=`translate(${x}px,${y}px)`;renderDesk()},60000);
+
 // ---------- tabs ----------
 function show(v){["today","anchors","settings"].forEach(x=>$("v-"+x).hidden=x!==v);
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));if(v==="settings")renderPerms();window.scrollTo(0,0)}
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>show(t.dataset.v));
 function renderAll(){renderToday();renderAnchors();renderSettings()}
-window.anRefresh=()=>{Object.keys(doneMem).forEach(k=>delete doneMem[k]);if(AND){const p=phoneState();if(p)S=p}applyTheme();renderAll()};
-window.anBack=()=>{if(!$("scrim").hidden){closeSheet();return true}if($("v-today").hidden){show("today");return true}return false};
+window.anRefresh=()=>{Object.keys(doneMem).forEach(k=>delete doneMem[k]);if(AND){const p=phoneState();if(p)S=p}applyTheme();renderAll();renderDesk()};
+window.anBack=()=>{if(deskOn&&!(AND&&AND.exitDesk)){leaveDesk();return true}if(!$("scrim").hidden){closeSheet();return true}if($("v-today").hidden){show("today");return true}return false};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scrim").hidden)closeSheet()});
 applyTheme();renderAll();
-setInterval(renderToday,30000);
+if(location.hash==="#desk")enterDesk();
+setInterval(()=>{renderToday();renderDesk()},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderToday()});
 </script>
 </body>

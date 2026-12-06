@@ -41,6 +41,15 @@
             android:turnScreenOn="true"
             android:theme="@style/CallTheme" />
 
+        <activity
+            android:name=".DeskActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize"
+            android:theme="@style/CallTheme" />
+
         <receiver android:name=".TickReceiver" android:exported="false" />
         <receiver android:name=".ActionReceiver" android:exported="false" />
         <receiver android:name=".InstallReceiver" android:exported="false" />

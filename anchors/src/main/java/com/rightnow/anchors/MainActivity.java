@@ -137,6 +137,10 @@ public class MainActivity extends Activity {
             Store.setDone(MainActivity.this, day, json);
             Alerts.updateWidgets(MainActivity.this);
         }
+        @JavascriptInterface public void openDesk() {
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, DeskActivity.class)));
+        }
+        @JavascriptInterface public boolean charging() { return Desk.charging(MainActivity.this); }
         @JavascriptInterface public void testCall() { Alerts.testCall(MainActivity.this); }
 
         @JavascriptInterface public String perms() {

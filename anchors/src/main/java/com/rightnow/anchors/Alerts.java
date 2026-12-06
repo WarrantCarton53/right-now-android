@@ -99,6 +99,11 @@ public final class Alerts {
                 else if (at == best && isCall) callNext = true;
             }
         }
+        if (Desk.enabled(c)) {
+            int df = Desk.from(c);
+            long at = df > mins ? at(today, df) : at(today.plusDays(1), df);
+            if (best == null || at < best) { best = at; callNext = true; }
+        }
         JSONArray sn = snoozes(c);
         for (int i = 0; i < sn.length(); i++) {
             long at = sn.optJSONObject(i).optLong("at");
@@ -148,6 +153,11 @@ public final class Alerts {
             if (sent.contains(key)) continue;
             sent.add(key);
             if ("call".equals(a.alert)) ring(c, a.id, day); else gentle(c, a);
+        }
+        if (Desk.enabled(c)) {
+            int df = Desk.from(c);
+            String key = day + "|desk";
+            if (df >= mins - 3 && df <= mins + 1 && !sent.contains(key)) { sent.add(key); Desk.wake(c); }
         }
         p.edit().putStringSet("sent", sent).apply();
 
