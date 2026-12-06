@@ -20,12 +20,14 @@ jobs:
         run: |
           mkdir -p out
           openscad -o out/AnchorDock.stl -D 'part="dock"' dock/anchor_dock.scad
+          openscad -o out/AnchorDock-Horn.stl -D 'part="horn"' dock/anchor_dock.scad
           openscad -o out/AnchorDock-FitTest.stl -D 'part="fit_test"' dock/anchor_dock.scad
           cp dock/anchor_dock.scad out/AnchorDock.scad
       - name: Make preview pictures
         run: |
-          xvfb-run -a openscad -o out/preview-front.png --imgsize=1400,1000 --render --colorscheme=Tomorrow --viewall --autocenter --camera=0,0,0,62,0,338,0 -D 'part="dock"' dock/anchor_dock.scad
-          xvfb-run -a openscad -o out/preview-side.png --imgsize=1400,1000 --render --colorscheme=Tomorrow --viewall --autocenter --camera=0,0,0,70,0,60,0 -D 'part="dock"' dock/anchor_dock.scad
+          xvfb-run -a openscad -o out/preview-front.png --imgsize=1400,1100 --preview --colorscheme=Tomorrow --viewall --autocenter --camera=0,0,0,72,0,335,0 -D 'part="assembly"' dock/anchor_dock.scad
+          xvfb-run -a openscad -o out/preview-dock.png --imgsize=1400,1100 --render --colorscheme=Tomorrow --viewall --autocenter --camera=0,0,0,62,0,325,0 -D 'part="dock"' dock/anchor_dock.scad
+          xvfb-run -a openscad -o out/preview-side.png --imgsize=1400,1100 --preview --colorscheme=Tomorrow --viewall --autocenter --camera=0,0,0,80,0,50,0 -D 'part="assembly"' dock/anchor_dock.scad
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
@@ -36,7 +38,9 @@ jobs:
           make_latest: false
           files: |
             out/AnchorDock.stl
+            out/AnchorDock-Horn.stl
             out/AnchorDock-FitTest.stl
             out/AnchorDock.scad
             out/preview-front.png
             out/preview-side.png
+            out/preview-dock.png
