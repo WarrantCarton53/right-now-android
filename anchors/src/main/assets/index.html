@@ -135,8 +135,25 @@ body.desk .tabs,body.desk .wrap{display:none!important}
 #desk .dt{color:#9aa6b4;font-size:clamp(1rem,3vmin,1.4rem)}
 #desk .cnt{text-align:right;color:#9aa6b4;font-size:clamp(1rem,3vmin,1.4rem)}
 #desk .cnt b{display:block;color:#e8edf2;font-family:var(--f-display);font-size:clamp(1.6rem,6vmin,3rem);line-height:1.05}
-#desk .bar{height:10px;border-radius:10px;background:#27323e;overflow:hidden}
-#desk .bar i{display:block;height:100%;background:#f08a5d;border-radius:10px;transition:width .6s}
+/* day timeline: fills with the time, anchors pinned at their windows */
+#desk .tl{position:relative;height:clamp(96px,20vmin,124px);flex:none;margin-inline:6px}
+#desk .trk{position:absolute;left:0;right:0;top:calc(50% - 11px);height:22px;border-radius:12px;background:#1c2530;overflow:hidden}
+#desk .el{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2b3644,#3a4756);transition:width 1s}
+#desk .win{--cat:var(--c-orange);position:absolute;top:5px;bottom:5px;border-radius:8px;background:var(--cat);opacity:.45}
+#desk .win.done{opacity:.95}
+#desk .pin{--cat:var(--c-orange);position:absolute;top:calc(50% - 14px);width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#0b1015;border:3px solid var(--cat);display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#0b1015;z-index:2}
+#desk .pin.done{background:var(--cat)}
+#desk .pin.missed{color:var(--cat)}
+#desk .now{position:absolute;top:calc(50% - 15px);height:30px;width:3px;margin-left:-1.5px;border-radius:3px;background:#e8edf2;z-index:3;box-shadow:0 0 0 3px #0b1015}
+#desk .lab{position:absolute;font-size:clamp(.72rem,2.2vmin,.95rem);line-height:1.2;color:#b4bfcb;white-space:nowrap;text-align:center;transform:translateX(-50%)}
+#desk .lab b{display:block;color:#e8edf2;font-weight:700}
+#desk .lab.up{bottom:calc(50% + 18px)}
+#desk .lab.down{top:calc(50% + 18px)}
+#desk .lab.l{transform:none;text-align:left}
+#desk .lab.r{transform:translateX(-100%);text-align:right}
+@media (max-height:440px){#desk{gap:8px;padding:12px 20px}#desk .clk{font-size:2.3rem}#desk .tl{height:84px}#desk .hero{padding:14px 20px;gap:4px}#desk .hero .nm{font-size:2.3rem}#desk .big{padding:10px 18px;margin-top:4px}#desk .exit{padding:2px 8px}#desk .todo{padding:10px 14px}}
+#desk .lab{z-index:4}
+#desk .end{position:absolute;top:calc(50% + 18px);font-family:var(--f-mono);font-size:clamp(.7rem,2vmin,.85rem);color:#5b6876}
 #desk .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(12px,3vmin,28px)}
 @media (orientation:portrait){#desk .body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
 #desk .hero{--cat:var(--c-orange);background:#151d26;border-radius:28px;padding:clamp(18px,4vmin,36px);display:flex;flex-direction:column;justify-content:center;gap:10px;border:2px solid color-mix(in srgb,var(--cat) 60%,transparent)}
@@ -292,7 +309,7 @@ body.desk .tabs,body.desk .wrap{display:none!important}
     <div><div class="clk" id="dkClock">--:--</div><div class="dt" id="dkDate"></div></div>
     <div class="cnt"><b id="dkCount">0 of 0</b><span id="dkCountNote">anchors done</span><br><button class="exit" type="button" id="dkExit">Exit desk mode</button></div>
   </div>
-  <div class="bar"><i id="dkBar" style="width:0%"></i></div>
+  <div class="tl" id="dkTl" aria-label="Today's timeline"></div>
   <div class="plug" id="dkPlug" hidden>Plug in the charger to keep this screen on.</div>
   <div class="body">
     <section class="hero" id="dkHero"></section>
@@ -508,7 +525,7 @@ function renderDesk(){
   const nDone=rows.filter(r=>done.includes(r.id)).length;
   $("dkCount").textContent=rows.length?`${nDone} of ${rows.length}`:"0";
   $("dkCountNote").textContent=rows.length?"anchors done":"anchors today";
-  $("dkBar").style.width=rows.length?(nDone/rows.length*100)+"%":"0%";
+  drawTimeline(rows,done,mins);
   const left=rows.filter(r=>!done.includes(r.id));
   const open=left.filter(r=>mins>=toMin(r.from)&&mins<toMin(r.to));
   const missed=left.filter(r=>mins>=toMin(r.to));
@@ -534,6 +551,26 @@ function renderDesk(){
     const el=document.createElement("div");el.className="todo"+(isMissed?" missed":"");setCat(el,r.color);
     el.innerHTML=`<span class="dot"></span><div><b></b><span>${isOpen?`Open until ${fmt(r.to)}`:isMissed?"Missed · still doable":`Opens at ${fmt(r.from)}`}</span></div><button type="button" aria-label="Mark done">✓</button>`;
     el.querySelector("b").textContent=r.name;el.querySelector("button").onclick=()=>{toggleDone(now,r.id);renderDesk()};side.appendChild(el)});
+}
+function drawTimeline(rows,done,mins){
+  const d=deskCfg();let f=toMin(d.from),t=toMin(d.to);if(t<=f)t+=1440;
+  const pct=m=>Math.max(0,Math.min(100,(m-f)/(t-f)*100));
+  const tl=$("dkTl");let h=`<div class="trk"><div class="el" style="width:${pct(mins)}%"></div>`;
+  const vis=rows.filter(r=>toMin(r.to)>f&&toMin(r.from)<t);
+  vis.forEach(r=>{const a=pct(toMin(r.from)),b=pct(toMin(r.to));h+=`<div class="win${done.includes(r.id)?" done":""}" data-c="${r.color}" style="left:${a}%;width:${Math.max(.8,b-a)}%"></div>`});
+  h+=`</div>`;
+  vis.forEach((r,i)=>{const a=pct(toMin(r.from)),isDone=done.includes(r.id),missed=!isDone&&mins>=toMin(r.to);
+    h+=`<div class="pin${isDone?" done":missed?" missed":""}" data-c="${r.color}" style="left:${a}%">${isDone?"✓":missed?"!":""}</div>`;
+    const side=a<10?" l":a>90?" r":"";
+    h+=`<div class="lab ${i%2?"down":"up"}${side}" style="left:${side===" l"?0:side===" r"?100:a}%"><b></b>${fmt(r.from)}</div>`});
+  h+=`<div class="now" style="left:${pct(mins)}%"></div>`;
+  h+=`<span class="end" style="left:0">${fmt(f)}</span><span class="end" style="right:0">${fmt(t%1440)}</span>`;
+  tl.innerHTML=h;
+  tl.querySelectorAll("[data-c]").forEach(el=>setCat(el,el.dataset.c));
+  tl.querySelectorAll(".lab b").forEach((el,i)=>el.textContent=vis[i].name);
+  const ends=tl.querySelectorAll(".end"),downs=[...tl.querySelectorAll(".lab.down")];
+  // hide an end label if a lower anchor label sits on top of it
+  ends.forEach(e=>{const er=e.getBoundingClientRect();if(downs.some(l=>{const r=l.getBoundingClientRect();return r.left<er.right+6&&r.right>er.left-6}))e.style.visibility="hidden"});
 }
 const left_=m=>m>=60?`${Math.floor(m/60)} hr ${m%60} min`:`${m} min`;
 setInterval(()=>{if(!deskOn)return;const x=Math.round(Math.random()*12-6),y=Math.round(Math.random()*12-6);$("desk").style.transform=`translate(${x}px,${y}px)`;renderDesk()},60000);
