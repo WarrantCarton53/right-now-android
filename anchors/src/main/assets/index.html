@@ -139,7 +139,7 @@ body.desk .tabs,body.desk .wrap{display:none!important}
 #desk .band{flex:0 0 auto;height:clamp(200px,33vh,340px);display:flex;flex-direction:column;background:#121a22;border-radius:28px;padding:clamp(12px,2.4vmin,20px) clamp(16px,3vmin,28px)}
 #desk .meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#9aa6b4;font-size:clamp(.9rem,2.6vmin,1.2rem)}
 #desk .meta b{color:#e8edf2;font-family:var(--f-display);font-size:clamp(1.1rem,3.6vmin,1.7rem)}
-#desk .tl{--ty:56%;position:relative;flex:1;min-height:0;margin-inline:clamp(10px,3vmin,30px)}
+#desk .tl{--ty:62%;position:relative;flex:1;min-height:0;margin-inline:clamp(10px,3vmin,30px)}
 #desk .trk{--th:clamp(26px,7vmin,54px);position:absolute;left:0;right:0;top:calc(var(--ty) - var(--th)/2);height:var(--th);border-radius:99px;background:#1f2a35;overflow:hidden}
 #desk .el{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2d3946,#44525f);transition:width 1s}
 #desk .win{--cat:var(--c-orange);position:absolute;top:22%;bottom:22%;border-radius:99px;background:var(--cat);opacity:.45}
@@ -148,7 +148,7 @@ body.desk .tabs,body.desk .wrap{display:none!important}
 #desk .pin.done{background:var(--cat)}
 #desk .pin.missed{color:var(--cat)}
 #desk .now{position:absolute;top:calc(var(--ty) - clamp(22px,6vmin,40px));height:calc(2 * clamp(22px,6vmin,40px));width:4px;margin-left:-2px;border-radius:4px;background:#ffffff;z-index:3;box-shadow:0 0 0 3px #0b1015}
-#desk .nowlab{position:absolute;bottom:calc(100% - var(--ty) + clamp(24px,6.5vmin,44px));transform:translateX(-50%);font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,9vmin,4.6rem);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;z-index:4}
+#desk .nowlab{position:absolute;bottom:calc(100% - var(--ty) + clamp(24px,6.5vmin,44px));transform:translateX(-50%);font-family:var(--f-display);font-weight:800;font-size:clamp(3rem,min(17vw,16vh),7rem);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;z-index:4}
 #desk .nowlab small{font-size:.4em;color:#9aa6b4;margin-left:.2em}
 #desk .nowlab.l{transform:translateX(-12px)}
 #desk .nowlab.r{transform:translateX(calc(-100% + 12px))}
@@ -159,7 +159,7 @@ body.desk .tabs,body.desk .wrap{display:none!important}
 #desk .lab.l{transform:translateX(-8px);text-align:left}
 #desk .lab.r{transform:translateX(calc(-100% + 8px));text-align:right}
 #desk .end{position:absolute;bottom:calc(100% - var(--ty) + clamp(22px,6vmin,40px));font-family:var(--f-mono);font-size:clamp(.75rem,2.2vmin,1rem);color:#5b6876}
-@media (max-height:440px){#desk .band{height:200px;padding:10px 18px}#desk .hero{padding:10px 18px!important;gap:2px!important}#desk .hero .nm{font-size:1.9rem!important}#desk .hero .sub{font-size:.95rem}#desk .big{padding:8px 16px!important;font-size:1rem!important}#desk .tl{--ty:50%}#desk .lab{font-size:.74rem}#desk .nowlab{font-size:2.4rem}}
+@media (max-height:440px){#desk .band{height:200px;padding:10px 18px}#desk .hero{padding:10px 18px!important;gap:2px!important}#desk .hero .nm{font-size:1.9rem!important}#desk .hero .sub{font-size:.95rem}#desk .big{padding:8px 16px!important;font-size:1rem!important}#desk .tl{--ty:50%}#desk .lab{font-size:.74rem}#desk .nowlab{font-size:2.9rem}}
 #desk .body{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(12px,3vmin,28px)}
 @media (orientation:portrait){#desk .body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
 #desk .hero{--cat:var(--c-orange);background:#151d26;border-radius:28px;padding:clamp(18px,4vmin,36px);display:flex;flex-direction:column;justify-content:center;gap:10px;border:2px solid color-mix(in srgb,var(--cat) 60%,transparent)}
@@ -572,13 +572,15 @@ function drawTimeline(rows,done,mins){
     const side=a<8?" l":a>92?" r":"";
     h+=`<div class="lab r${row}${side}" style="left:${a}%"><b></b>${fmt(r.from)}</div>`});
   const t12=fmt(m%1440),hm=S.settings.clock==="24"?t12:t12.replace(/ (AM|PM)$/,""),ap=S.settings.clock==="24"?"":t12.slice(-2);
-  const nside=np<12?" l":np>88?" r":"";
-  h+=`<div class="now" style="left:${np}%"></div><div class="nowlab${nside}" style="left:${np}%">${hm}<small>${ap}</small></div>`;
+  h+=`<div class="now" style="left:${np}%"></div><div class="nowlab" style="left:${np}%">${hm}<small>${ap}</small></div>`;
   h+=`<span class="end s" style="left:0">${fmt(f)}</span><span class="end e" style="right:0">${fmt(t%1440)}</span>`;
   tl.innerHTML=h;
   tl.querySelectorAll("[data-c]").forEach(el=>setCat(el,el.dataset.c));
   tl.querySelectorAll(".lab b").forEach((el,i)=>el.textContent=vis[i].name);
-  const nl=tl.querySelector(".nowlab").getBoundingClientRect();
+  // keep the big time over the needle but inside the screen
+  const lab=tl.querySelector(".nowlab"),W=tl.clientWidth,w=lab.offsetWidth;
+  lab.style.transform="none";lab.style.left=Math.max(-6,Math.min(W-w+6,np/100*W-w/2))+"px";
+  const nl=lab.getBoundingClientRect();
   tl.querySelectorAll(".end").forEach(e=>{const r=e.getBoundingClientRect();if(r.left<nl.right+8&&r.right>nl.left-8)e.style.visibility="hidden"});
 }
 const left_=m=>m>=60?`${Math.floor(m/60)} hr ${m%60} min`:`${m} min`;
