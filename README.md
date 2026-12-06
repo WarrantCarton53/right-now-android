@@ -1,7 +1,8 @@
-# Right Now for Android
+# Right Now + Anchors for Android
 
-Your daily routine app: what to do right now, a home-screen widget, and a notification when each block starts.
+Two apps, built automatically from this repository:
 
-**Download:** open the latest release on your Android phone and tap `RightNow.apk`.
+- **Anchors** (`Anchors.apk`): a few anchors a day with loose time windows, call-style alerts that ring until you answer, and a home-screen widget.
+- **Right Now** (`RightNow.apk`): the detailed minute-by-minute routine app.
 
-Every change pushed here builds a new version automatically (see the Actions tab).
+Download either one from the latest release on your Android phone. Every change pushed here builds new versions (see the Actions tab).

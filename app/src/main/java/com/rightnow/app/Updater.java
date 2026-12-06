@@ -50,7 +50,7 @@ public final class Updater {
                 JSONArray assets = o.getJSONArray("assets");
                 for (int i = 0; i < assets.length(); i++) {
                     JSONObject a = assets.getJSONObject(i);
-                    if (a.getString("name").endsWith(".apk")) url = a.getString("browser_download_url");
+                    if (a.getString("name").equals("RightNow.apk")) url = a.getString("browser_download_url");
                 }
                 r.done(v, url, url == null ? "No app file in the latest release" : null);
             } catch (Exception e) {

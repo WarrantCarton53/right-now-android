@@ -23,12 +23,17 @@ jobs:
       - name: Build the app
         run: gradle assembleRelease --no-daemon --stacktrace
       - name: Name the file
-        run: cp app/build/outputs/apk/release/app-release.apk RightNow.apk
+        run: |
+          cp anchors/build/outputs/apk/release/anchors-release.apk Anchors.apk
+          cp app/build/outputs/apk/release/app-release.apk RightNow.apk
       - name: Publish download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: Right Now (build ${{ github.run_number }})
-          body: Download RightNow.apk on your Android phone and open it to install or update.
-          files: RightNow.apk
+          name: Right Now + Anchors (build ${{ github.run_number }})
+          body: Download Anchors.apk or RightNow.apk on your Android phone and open it to install or update.
+          # RightNow.apk goes last so older Right Now versions find their own file
+          files: |
+            Anchors.apk
+            RightNow.apk
           make_latest: true
